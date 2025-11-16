@@ -1,68 +1,102 @@
+Ôªøusing Microsoft.Maui.Controls;
+
 namespace AGENDA13REC;
 
 public partial class NewPage1 : ContentPage
 {
+    private readonly DateTime MinDate = DateTime.Today;
+    private readonly DateTime MaxDate = DateTime.Today.AddMonths(6);
+
     public NewPage1()
     {
         InitializeComponent();
-        // Tela de c·lculo pronta para uso
+
+        checkinDatePicker.MinimumDate = MinDate;
+        checkinDatePicker.MaximumDate = MaxDate;
+
+        checkoutDatePicker.MinimumDate = MinDate;
+        checkoutDatePicker.MaximumDate = MaxDate;
+
+        checkinDatePicker.Date = MinDate;
+        checkoutDatePicker.Date = MinDate.AddDays(1);
+
+        AdultosLabel.Text = "1 adulto";
+        CriancasLabel.Text = "0 crian√ßas";
     }
 
-    // Atualiza textos quando Stepper, Picker ou DatePicker mudam
     private void OnValueChanged(object sender, EventArgs e)
     {
-        AdultosLabel.Text = $"{AdultosStepper.Value} adulto(s)";
-        CriancasLabel.Text = $"{CriancasStepper.Value} crianÁa(s)";
+        AdultosLabel.Text = $"{(int)AdultosStepper.Value} adulto{(AdultosStepper.Value > 1 ? "s" : "")}";
+        CriancasLabel.Text = $"{(int)CriancasStepper.Value} crian√ßa{(CriancasStepper.Value > 1 ? "s" : "")}";
     }
 
-    // Quando o usu·rio clica no bot„o de calcular
-    private async void CalcularDiaria(object sender, EventArgs e)
+    // ‚úî COMPAT√çVEL COM .NET MAUI 10
+    private async void ValidarDatas(object? sender, DateChangedEventArgs e)
     {
-        // Verifica se a suÌte foi escolhida
-        if (SuitePicker.SelectedIndex == -1)
+        // e.NewDate √© DateTime? ‚Üí precisa tratar null
+        if (e.NewDate is null)
+            return;
+
+        // Corrigido: checkinDatePicker.Date pode ser nulo
+        if (checkinDatePicker.Date is null || checkoutDatePicker.Date is null)
+            return;
+
+        DateTime checkin = checkinDatePicker.Date.Value;
+        DateTime checkout = checkoutDatePicker.Date.Value;
+
+        // (1) checkout depois do checkin
+        if (checkout <= checkin)
         {
-            await DisplayAlertAsync("Erro", "Selecione uma suÌte.", "OK");
+            await DisplayAlertAsync("Erro", "O checkout deve ser ap√≥s o check-in.", "OK");
+            checkoutDatePicker.Date = checkin.AddDays(1);
             return;
         }
 
-        // Garante que as datas foram selecionadas
-        if (CheckInDate.Date is null || CheckOutDate.Date is null)
+        // (2) m√°ximo 30 dias de reserva
+        if ((checkout - checkin).TotalDays > 30)
         {
-            await DisplayAlertAsync("Erro", "Selecione datas v·lidas.", "OK");
+            await DisplayAlertAsync("Erro", "A reserva n√£o pode exceder 30 dias.", "OK");
+            checkoutDatePicker.Date = checkin.AddDays(30);
+            return;
+        }
+    }
+
+    private async void CalcularDiariaAsync(object sender, EventArgs e)
+    {
+        if (SuitePicker.SelectedIndex < 0)
+        {
+            await DisplayAlertAsync("Aten√ß√£o", "Selecione uma su√≠te.", "OK");
             return;
         }
 
-        // Check-out deve ser depois do check-in
-        if (CheckOutDate.Date.Value <= CheckInDate.Date.Value)
+        // Corrigido: checkinDatePicker.Date pode ser nulo
+        if (checkinDatePicker.Date is null || checkoutDatePicker.Date is null)
         {
-            await DisplayAlertAsync("Erro", "O check-out deve ser apÛs o check-in.", "OK");
+            await DisplayAlertAsync("Erro", "Selecione as datas de check-in e check-out.", "OK");
             return;
         }
 
-        // Calcula n˙mero de dias
-        int dias = (CheckOutDate.Date.Value - CheckInDate.Date.Value).Days;
+        DateTime checkin = checkinDatePicker.Date.Value;
+        DateTime checkout = checkoutDatePicker.Date.Value;
 
-        // Escolhe o preÁo da suÌte conforme item selecionado
-        double valorSuite = SuitePicker.SelectedIndex switch
+        int dias = (int)(checkout - checkin).TotalDays;
+
+        if (dias <= 0)
         {
-            0 => 150,
-            1 => 300,
-            2 => 500,
-            _ => 0
+            await DisplayAlertAsync("Erro", "Per√≠odo inv√°lido.", "OK");
+            return;
+        }
+
+        decimal diaria = SuitePicker.SelectedIndex switch
+        {
+            0 => 150m,
+            1 => 300m,
+            2 => 500m,
+            _ => 150m
         };
 
-        int adultos = (int)AdultosStepper.Value;
-        int criancas = (int)CriancasStepper.Value;
+        decimal total = diaria * dias;
 
-        // CrianÁas adicionam custo extra
-        double valorTotal = (valorSuite * dias) + (criancas * 50);
-
-        ResultadoLabel.Text = $"Valor total: R${valorTotal:F2}";
-    }
-
-    // Corrige o aviso de DisplayAlert obsoleto
-    private Task DisplayAlertAsync(string title, string message, string button)
-    {
-        return DisplayAlert(title, message, button);
+        ResultadoLabel.Text = $"Total: R$ {total:N2} ({dias} dia(s))";
     }
 }

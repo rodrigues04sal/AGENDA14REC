@@ -8,7 +8,7 @@
     <VerticalStackLayout Padding="30" Spacing="25">
 
         <!-- Título da página -->
-        <Label Text="AGENDA 13 - App Hotel"
+        <Label Text="AGENDA 14 - App Hotel"
                FontSize="32"
                FontAttributes="Bold"
                HorizontalOptions="Center"/>

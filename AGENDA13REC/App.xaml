@@ -6,31 +6,31 @@
 
     <Application.Resources>
 
-        <!-- Cor principal: Roxo -->
-        <Color x:Key="PrimaryColor">#6A0DAD</Color>
+        <!-- 🔴 VERMELHO FORTE -->
+        <Color x:Key="PrimaryColor">#B00020</Color>
 
-        <!-- Cor secundária: Dourado -->
+        <!-- 🟡 DOURADO -->
         <Color x:Key="SecondaryColor">#FFD700</Color>
 
         <!-- Amarelo vivo para destaques -->
         <Color x:Key="AccentColor">#FFEA00</Color>
 
-        <!-- Estilo global para botões -->
+        <!-- Botões (vermelho com texto dourado) -->
         <Style TargetType="Button">
             <Setter Property="BackgroundColor" Value="{StaticResource PrimaryColor}"/>
-            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="TextColor" Value="{StaticResource SecondaryColor}"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="FontSize" Value="18"/>
         </Style>
 
-        <!-- Estilo global para labels -->
+        <!-- Labels (vermelho) -->
         <Style TargetType="Label">
             <Setter Property="TextColor" Value="{StaticResource PrimaryColor}"/>
             <Setter Property="FontSize" Value="18"/>
         </Style>
 
-        <!-- Páginas brancas -->
+        <!-- Fundo branco das páginas -->
         <Style TargetType="ContentPage">
             <Setter Property="BackgroundColor" Value="White"/>
         </Style>

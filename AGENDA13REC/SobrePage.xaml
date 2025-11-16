@@ -5,16 +5,25 @@
     x:Class="AGENDA13REC.SobrePage"
     Title="Sobre">
 
-    <VerticalStackLayout Padding="30" Spacing="20">
+    <VerticalStackLayout Padding="20" Spacing="20">
 
         <Label Text="Sobre o Aplicativo"
                FontSize="28"
                FontAttributes="Bold"
-               HorizontalOptions="Center"/>
+               HorizontalOptions="Center"
+               TextColor="{StaticResource Primary}" />
 
-        <Label Text="Desenvolvedora: Julia"/>
-        <Label Text="Ano de Desenvolvimento: 2025"/>
-        <Label Text="Aplicativo criado para a Agenda 13 de Desenvolvimento de Sistemas."/>
+        <Label Text="Desenvolvedora: Julia"
+               FontSize="18"
+               TextColor="{StaticResource Primary}" />
+
+        <Label Text="Ano de Desenvolvimento: 2025"
+               FontSize="18"
+               TextColor="{StaticResource Primary}" />
+
+        <Label Text="Aplicativo criado para a Agenda 14 de Desenvolvimento de Sistemas."
+               FontSize="18"
+               TextColor="{StaticResource Primary}" />
 
     </VerticalStackLayout>
 
